@@ -334,12 +334,185 @@
         });
     }
 
+    // Sifariş / Buy Now modal məntiqi
+    const buyModal = document.getElementById("buyModal");
+    const closeModalBtn = document.getElementById("closeModalBtn");
+    const cancelModalBtn = document.getElementById("cancelModalBtn");
+    const modalProductName = document.getElementById("modalProductName");
+    const modalProductPrice = document.getElementById("modalProductPrice");
+    const orderProductId = document.getElementById("orderProductId");
+    const orderSourceMode = document.getElementById("orderSourceMode");
+
+    function openBuyModalSingle(productId, title, price) {
+        if (!buyModal) {
+            return;
+        }
+        if (orderProductId) {
+            orderProductId.value = productId || "";
+        }
+        if (orderSourceMode) {
+            orderSourceMode.value = "single";
+        }
+        if (modalProductName) {
+            modalProductName.textContent = title || "";
+        }
+        if (modalProductPrice) {
+            const num = parseFloat(price || "0").toFixed(2);
+            modalProductPrice.textContent = "$" + num;
+        }
+        buyModal.classList.add("active");
+    }
+
+    function openBuyModalFromCart() {
+        if (!buyModal) {
+            return;
+        }
+        if (orderProductId) {
+            orderProductId.value = "";
+        }
+        if (orderSourceMode) {
+            orderSourceMode.value = "cart";
+        }
+        if (modalProductName) {
+            const count = cartItems.reduce(function (sum, item) {
+                return sum + (item.qty || 1);
+            }, 0);
+            modalProductName.textContent = (lang === "az")
+                ? ("Səbətdəki məhsullar (" + count + ")")
+                : ("Cart items (" + count + ")");
+        }
+        if (modalProductPrice) {
+            modalProductPrice.textContent = "$" + getCartTotal().toFixed(2);
+        }
+        buyModal.classList.add("active");
+    }
+
+    function closeBuyModal() {
+        if (!buyModal) {
+            return;
+        }
+        buyModal.classList.remove("active");
+    }
+
+    document.querySelectorAll(".buy-now-btn").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+            openBuyModalSingle(btn.dataset.productId, btn.dataset.title, btn.dataset.price);
+        });
+    });
+
     if (proceedCartCheckoutBtn) {
         proceedCartCheckoutBtn.addEventListener("click", function () {
             closeCartModal();
-            const checkoutModal = document.getElementById("checkoutModal");
-            if (checkoutModal) {
-                checkoutModal.classList.add("active");
+            openBuyModalFromCart();
+        });
+    }
+
+    if (closeModalBtn) {
+        closeModalBtn.addEventListener("click", closeBuyModal);
+    }
+
+    if (cancelModalBtn) {
+        cancelModalBtn.addEventListener("click", closeBuyModal);
+    }
+
+    if (buyModal) {
+        buyModal.addEventListener("click", function (e) {
+            if (e.target === buyModal) {
+                closeBuyModal();
+            }
+        });
+    }
+
+    // Giriş / Qeydiyyat (Auth) modal məntiqi
+    const authModal = document.getElementById("authModal");
+    const openLoginBtn = document.getElementById("openLoginBtn");
+    const openRegisterBtn = document.getElementById("openRegisterBtn");
+    const closeAuthModalBtn = document.getElementById("closeAuthModalBtn");
+    const cancelAuthModalBtn = document.getElementById("cancelAuthModalBtn");
+    const tabLoginBtn = document.getElementById("tabLoginBtn");
+    const tabRegisterBtn = document.getElementById("tabRegisterBtn");
+    const authForm = document.getElementById("authForm");
+    const authModeInput = document.getElementById("authModeInput");
+    const registerEmailGroup = document.getElementById("registerEmailGroup");
+    const submitAuthBtn = document.getElementById("submitAuthBtn");
+
+    function setAuthMode(mode) {
+        const isRegister = mode === "register";
+        if (authModeInput) {
+            authModeInput.value = isRegister ? "register" : "login";
+        }
+        if (tabLoginBtn) {
+            tabLoginBtn.classList.toggle("active", !isRegister);
+        }
+        if (tabRegisterBtn) {
+            tabRegisterBtn.classList.toggle("active", isRegister);
+        }
+        if (registerEmailGroup) {
+            registerEmailGroup.style.display = isRegister ? "block" : "none";
+        }
+        if (authForm) {
+            authForm.action = isRegister ? "/register/" : "/accounts/login/";
+        }
+        if (submitAuthBtn) {
+            if (isRegister) {
+                submitAuthBtn.textContent = (lang === "az") ? "Qeydiyyatdan keç" : "Register";
+            } else {
+                submitAuthBtn.textContent = (lang === "az") ? "Daxil ol" : "Login";
+            }
+        }
+    }
+
+    function openAuthModal(mode) {
+        if (!authModal) {
+            return;
+        }
+        setAuthMode(mode || "login");
+        authModal.classList.add("active");
+    }
+
+    function closeAuthModal() {
+        if (!authModal) {
+            return;
+        }
+        authModal.classList.remove("active");
+    }
+
+    if (openLoginBtn) {
+        openLoginBtn.addEventListener("click", function () {
+            openAuthModal("login");
+        });
+    }
+
+    if (openRegisterBtn) {
+        openRegisterBtn.addEventListener("click", function () {
+            openAuthModal("register");
+        });
+    }
+
+    if (tabLoginBtn) {
+        tabLoginBtn.addEventListener("click", function () {
+            setAuthMode("login");
+        });
+    }
+
+    if (tabRegisterBtn) {
+        tabRegisterBtn.addEventListener("click", function () {
+            setAuthMode("register");
+        });
+    }
+
+    if (closeAuthModalBtn) {
+        closeAuthModalBtn.addEventListener("click", closeAuthModal);
+    }
+
+    if (cancelAuthModalBtn) {
+        cancelAuthModalBtn.addEventListener("click", closeAuthModal);
+    }
+
+    if (authModal) {
+        authModal.addEventListener("click", function (e) {
+            if (e.target === authModal) {
+                closeAuthModal();
             }
         });
     }

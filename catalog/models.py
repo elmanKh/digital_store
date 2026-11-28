@@ -118,11 +118,14 @@ class Cart(models.Model):
 
     @property
     def subtotal(self):
+        if not self.product_id or self.product.price is None or self.quantity is None:
+            return Decimal("0.00")
         return self.product.price * self.quantity
 
     def __str__(self):
         owner = self.user.username if self.user else (self.session_key or "guest")
-        return f"{owner} - {self.product.title_en} (x{self.quantity})"
+        product_title = self.product.title_en if self.product_id else "no-product"
+        return f"{owner} - {product_title} (x{self.quantity})"
 
 
 class Order(models.Model):
@@ -209,6 +212,8 @@ class OrderItem(models.Model):
 
     @property
     def line_total(self):
+        if self.unit_price is None or self.quantity is None:
+            return Decimal("0.00")
         return self.unit_price * self.quantity
 
     def save(self, *args, **kwargs):
@@ -219,5 +224,5 @@ class OrderItem(models.Model):
         super().save(*args, **kwargs)
 
     def __str__(self):
-        return f"{self.product_title_snapshot or self.product.title_en} x{self.quantity}"
-        
+        title = self.product_title_snapshot or (self.product.title_en if self.product_id else "Item")
+        return f"{title} x{self.quantity}"

@@ -32,9 +32,13 @@
                     <div class="auth-actions" id="authActions">
                         {% if user.is_authenticated %}
                             <span class="user-badge" id="currentUserBadge">{{ user.username }}</span>
-                            <a href="/accounts/logout/?next={% url 'index' %}?lang={{ lang }}" class="auth-link" id="logoutLink">
-                                {% if lang == 'az' %}Çıxış{% else %}Logout{% endif %}
-                            </a>
+                            <form method="post" action="/accounts/logout/" class="inline-logout-form">
+                                {% csrf_token %}
+                                <input type="hidden" name="next" value="/?lang={{ lang }}">
+                                <button type="submit" class="auth-link" id="logoutLink">
+                                    {% if lang == 'az' %}Çıxış{% else %}Logout{% endif %}
+                                </button>
+                            </form>
                         {% else %}
                             <button type="button" class="auth-btn" id="openLoginBtn" data-auth-mode="login">
                                 {% if lang == 'az' %}Daxil ol{% else %}Login{% endif %}
